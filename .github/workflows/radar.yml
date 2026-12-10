@@ -1,0 +1,28 @@
+name: Deploy Radar
+
+on:
+  push:
+    branches: [main]
+    paths: ['commit/**', 'tools/radar/**']
+  pull_request:
+    paths: ['commit/**', 'tools/radar/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test
+        run: python3 -m unittest discover -s tools/radar -q
+      - name: Generate radar
+        run: python3 tools/radar/radar.py --root . --out dist/index.html | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-radar
+          path: dist/index.html
