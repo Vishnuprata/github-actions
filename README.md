@@ -13,5 +13,5 @@ python3 tools/radar/radar.py --out dist/index.html && open dist/index.html
 python3 -m unittest discover -s tools/radar
 ```
 
-The `Deploy Radar` workflow runs the tests, builds the dashboard on every change under
-`commit/`, and uploads it as the `deploy-radar` artifact. Standard library only.
+The `Deploy Radar` workflow runs the tests and rebuilds the dashboard on every change under
+`commit/`. On `main` it publishes it to GitHub Pages: https://vishnuprata.github.io/github-actions/ (needs Settings → Pages → Source: GitHub Actions). Standard library only.
