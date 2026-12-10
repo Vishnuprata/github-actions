@@ -3,13 +3,17 @@ name: Deploy Radar
 on:
   push:
     branches: [main]
-    paths: ['commit/**', 'tools/radar/**']
+    paths: ['commit/**', 'tools/radar/**', '.github/workflows/radar.yml']
   pull_request:
     paths: ['commit/**', 'tools/radar/**']
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -26,3 +30,21 @@ jobs:
         with:
           name: deploy-radar
           path: dist/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # Publishes the live dashboard at https://<owner>.github.io/<repo>/ (main only)
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
